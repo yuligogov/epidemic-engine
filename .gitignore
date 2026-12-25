@@ -1,0 +1,7 @@
+*.kubeconfig
+kubeconfig*
+.env
+__pycache__/
+.venv/
+local/kubeconfig
+local/images.tar

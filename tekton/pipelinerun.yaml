@@ -1,0 +1,17 @@
+# Starts one run of the collect-and-route Pipeline.
+#
+# Use "kubectl create", not "apply": generateName gives each run a new name.
+#
+#   kubectl create -f tekton/pipelinerun.yaml
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: collect-and-route-
+spec:
+  pipelineRef:
+    name: collect-and-route
+  params:
+    - name: image
+      value: epidemic-engine:local
+  taskRunTemplate:
+    serviceAccountName: default

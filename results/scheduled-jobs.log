@@ -1,0 +1,29 @@
+NAME                            SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+cronjob.batch/phase1-hourly     0 * * * *    Etc/UTC    False     0        57m             46h
+cronjob.batch/phase3-features   15 * * * *   Etc/UTC    False     0        42m             22h
+cronjob.batch/phase3-train      30 5 * * *   Etc/UTC    False     0        17h             22h
+
+NAME                                 STATUS     COMPLETIONS   DURATION   AGE
+job.batch/features-hour-9cbqr        Complete   1/1           2m25s      22h
+job.batch/features-hour-jp9nk        Complete   1/1           2m6s       22h
+job.batch/phase1-hourly-29944560     Complete   1/1           42s        177m
+job.batch/phase1-hourly-29944620     Complete   1/1           23s        117m
+job.batch/phase1-hourly-29944680     Complete   1/1           13s        57m
+job.batch/phase3-features-29944575   Complete   1/1           3m29s      162m
+job.batch/phase3-features-29944635   Complete   1/1           3m13s      102m
+job.batch/phase3-features-29944695   Complete   1/1           3m14s      42m
+job.batch/phase3-train-29943690      Complete   1/1           27s        17h
+job.batch/promote-2vtqd              Complete   1/1           4s         22h
+job.batch/promote-ct7lj              Complete   1/1           5s         22h
+job.batch/promote-m4qhq              Complete   1/1           5s         22h
+job.batch/train-manual-2             Complete   1/1           21s        22h
+job.batch/train-manual-3             Complete   1/1           22s        22h
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/inference   1/1     1            1           22h
+phase1-hourly-ds57q   True        Succeeded   5h57m       5h56m
+phase1-hourly-hgpj8   True        Succeeded   4h57m       4h56m
+phase1-hourly-pnp4z   True        Succeeded   3h56m       3h56m
+phase1-hourly-84sk5   True        Succeeded   176m        173m
+phase1-hourly-vc8q5   True        Succeeded   116m        116m
+phase1-hourly-npqld   True        Succeeded   57m         56m

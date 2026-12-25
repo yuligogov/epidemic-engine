@@ -1,0 +1,36 @@
+collected 2026-12-13T14:07:20Z
+ alert_id |           raised_at           |      kind      |            subject            | value | threshold |                                                    message                                                    |                                                                                                                                                                      details                                                                                                                                                                       
+----------+-------------------------------+----------------+-------------------------------+-------+-----------+---------------------------------------------------------------------------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        3 | 2026-12-13 02:40:01.851848+00 | model_accuracy | lr-staged-broken-202612111616 | 0.067 |       0.7 | lr-staged-broken-202612111616 macro_f1 0.067 is below 0.7 over its last 13 labeled hours (54 decisions)       | {"f1": {"LOW": 0.0, "ALERT": 0.19999999999999998, "WATCH": 0.0}, "labels": {"LOW": 23, "ALERT": 6, "WATCH": 25}, "window": ["2026-12-11 15:00:00+00:00", "2026-12-12 06:00:00+00:00"], "correct": 6, "labeled": 54, "measure": "macro_f1", "macro_f1": 0.06666666666666667, "alert_recall": 1.0, "classes_in_macro_f1": ["LOW", "WATCH", "ALERT"]}
+        4 | 2026-12-13 02:40:01.912233+00 | rollback       | lr-staged-broken-202612111616 |       |           | rolled back lr-staged-broken-202612111616 to lr-81e0d22e43e74b789dd16f7769080d62 after model_accuracy alert 3 | {"to_version": "lr-81e0d22e43e74b789dd16f7769080d62", "from_version": "lr-staged-broken-202612111616", "cause_alert_id": 3}
+(2 rows)
+
+ id |             version_id              | previous_id |         activated_at          
+----+-------------------------------------+-------------+-------------------------------
+ t  | lr-81e0d22e43e74b789dd16f7769080d62 |             | 2026-12-13 02:40:01.907053+00
+(1 row)
+
+             version_id              |  state   |              reject_reason              |       state_changed_at        
+-------------------------------------+----------+-----------------------------------------+-------------------------------
+ lr-81e0d22e43e74b789dd16f7769080d62 | active   |                                         | 2026-12-13 02:40:01.907053+00
+ lr-staged-broken-202612111616       | rejected | rolled back by monitoring after alert 3 | 2026-12-13 02:40:01.907053+00
+(2 rows)
+
+          hour          |            model_version            | regions |          decided           
+------------------------+-------------------------------------+---------+----------------------------
+ 2026-12-12 23:00:00+00 | lr-staged-broken-202612111616       |       5 | 2026-12-13 00:19:18.943+00
+ 2026-12-13 00:00:00+00 | lr-staged-broken-202612111616       |       5 | 2026-12-13 01:19:19.199+00
+ 2026-12-13 01:00:00+00 | lr-staged-broken-202612111616       |       5 | 2026-12-13 02:19:19.518+00
+ 2026-12-13 02:00:00+00 | lr-81e0d22e43e74b789dd16f7769080d62 |       5 | 2026-12-13 03:19:19.792+00
+ 2026-12-13 03:00:00+00 | lr-81e0d22e43e74b789dd16f7769080d62 |       5 | 2026-12-13 04:19:20.073+00
+ 2026-12-13 04:00:00+00 | lr-81e0d22e43e74b789dd16f7769080d62 |       5 | 2026-12-13 05:19:20.385+00
+ 2026-12-13 05:00:00+00 | lr-81e0d22e43e74b789dd16f7769080d62 |       5 | 2026-12-13 06:19:20.689+00
+(7 rows)
+
+{"at": "2026-12-13T13:40:02+00:00", "msg": "judged", "version": "lr-81e0d22e43e74b789dd16f7769080d62", "window": ["2026-12-10 19:00:00+00:00", "2026-12-11 14:00:00+00:00"], "failed": null, "labeled": 100, "correct": 100, "labels": {"LOW": 40, "WATCH": 0, "ALERT": 60}, "f1": {"LOW": 1.0, "WATCH": 0.0, "ALERT": 1.0}, "classes_in_macro_f1": ["LOW", "ALERT"], "macro_f1": 1.0, "alert_recall": 1.0}
+{"at": "2026-12-13T13:40:02+00:00", "msg": "monitor run finished", "outcome": "ok"}
+Warning: would violate PodSecurity "restricted:v1.34": allowPrivilegeEscalation != false (container "promote" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "promote" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "promote" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "promote" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+cronjob.batch/phase4-promote patched
+NAME             SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+phase4-promote   30 6 * * *   Etc/UTC    False     1        7h37m           47h
+phase4-monitor   40 * * * *   Etc/UTC    False     0        27m             2d23h

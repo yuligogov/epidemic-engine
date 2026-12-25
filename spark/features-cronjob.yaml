@@ -1,0 +1,64 @@
+# Hourly live feature computation. The same code can rebuild missed hours:
+#   kubectl create -f spark/features-backfill-job.yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: phase3-features
+spec:
+  schedule: "15 * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels:
+        queue: spark
+    spec:
+      suspend: true
+      parallelism: 1
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            queue: spark
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          volumes:
+            - name: work
+              emptyDir: {}
+          containers:
+            - name: spark
+              image: epidemic-engine-spark:local
+              command: ["/opt/spark/bin/spark-submit"]
+              args:
+                - --master
+                - local[2]
+                - --driver-memory
+                - 1500m
+                - --conf
+                - spark.jars.ivy=/work/ivy
+                - --packages
+                - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.postgresql:postgresql:42.7.4
+                - /job/features.py
+                - --mode
+                - hourly
+              env:
+                - name: HOME
+                  value: /work
+                - name: POSTGRES_HOST
+                  value: postgres
+                - name: KAFKA_BOOTSTRAP_SERVERS
+                  value: kafka-team02-kafka-bootstrap:9092
+              envFrom:
+                - secretRef:
+                    name: postgres-credentials
+              resources:
+                requests: {cpu: 100m, memory: 2Gi}
+                limits: {cpu: "2", memory: 2560Mi}
+              volumeMounts:
+                - name: work
+                  mountPath: /work

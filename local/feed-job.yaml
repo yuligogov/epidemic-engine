@@ -1,0 +1,22 @@
+# Creates the topics and fills them with simulated events (demo/feed.py).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: demo-feed
+spec:
+  backoffLimit: 6  # Kafka may still be starting
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: feed
+          image: epidemic-engine:local
+          command: ["sh", "-c"]
+          args: ["python -u /app/create_topics.py --local && python -u /demo/feed.py load"]
+          env:
+            - {name: PYTHONPATH, value: /app}
+          volumeMounts:
+            - {name: feed, mountPath: /demo}
+      volumes:
+        - name: feed
+          configMap: {name: demo-feed}

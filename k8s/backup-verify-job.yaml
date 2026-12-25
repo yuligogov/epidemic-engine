@@ -1,0 +1,70 @@
+# Redis tools match the live Redis 7.4 RDB format; the backup image ships older Debian tools.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: phase4-backup-verify
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 604800
+  template:
+    spec:
+      restartPolicy: Never
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      containers:
+      - name: verify
+        image: epidemic-engine-backup:local
+        command:
+        - sh
+        - -ec
+        args:
+        - exec python3 /opt/backup/store_backup.py verify "/backups/$BACKUP_ID"
+        env:
+        - name: BACKUP_ID
+          value: 20261214T235758807663Z-bb43fe53
+        - name: PATH
+          value: /redis-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/16/bin
+        resources:
+          requests:
+            cpu: 100m
+            memory: 512Mi
+          limits:
+            cpu: '1'
+            memory: 1Gi
+        volumeMounts:
+        - name: backups
+          mountPath: /backups
+          readOnly: true
+        - name: scratch
+          mountPath: /tmp
+        - name: redis-tools
+          mountPath: /redis-tools
+          readOnly: true
+      volumes:
+      - name: backups
+        persistentVolumeClaim:
+          claimName: store-backups
+      - name: scratch
+        emptyDir:
+          sizeLimit: 4Gi
+      - name: redis-tools
+        emptyDir: {}
+      initContainers:
+      - name: redis-tools
+        image: docker.io/library/redis:7.4.12-bookworm@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+        command:
+        - sh
+        - -ec
+        - cp -L /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/redis-check-rdb
+          /redis-tools/
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+        volumeMounts:
+        - name: redis-tools
+          mountPath: /redis-tools

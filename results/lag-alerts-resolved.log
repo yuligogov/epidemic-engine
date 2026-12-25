@@ -1,0 +1,28 @@
+collected 2026-12-14T18:10:51Z
+
+ alert_id |           raised_at           |     kind     |        subject         |  state   | value | threshold |                                 message                                 
+----------+-------------------------------+--------------+------------------------+----------+-------+-----------+-------------------------------------------------------------------------
+       15 | 2026-12-14 04:30:02.610555+00 | consumer_lag | team02-validate        | firing   |  4500 |      4000 | team02-validate is 4500 events behind on events.team02.raw (limit 4000)
+       16 | 2026-12-14 04:30:02.688431+00 | freshness    | decisions              | firing   |   3.5 |         3 | newest hour in decisions is 3.5 hours old (limit 3 hours)
+       17 | 2026-12-14 05:30:05.750032+00 | consumer_lag | team02-validate        | resolved |   906 |      4000 | team02-validate is back under its limit
+       18 | 2026-12-14 05:30:05.829875+00 | freshness    | decisions              | resolved |   1.5 |         3 | decisions is back under its limit
+       19 | 2026-12-14 05:30:05.839087+00 | freshness    | region_severity_hourly | firing   |   3.5 |         3 | newest hour in region_severity_hourly is 3.5 hours old (limit 3 hours)
+       20 | 2026-12-14 06:30:09.012312+00 | freshness    | region_severity_hourly | resolved |   1.5 |         3 | region_severity_hourly is back under its limit
+(6 rows)
+
+latest check:
+{"at": "2026-12-14T17:30:06+00:00", "msg": "checked", "kind": "consumer_lag", "subject": "team02-validate", "value": 2656, "limit": 4000, "behind": false, "action": null}
+{"at": "2026-12-14T17:30:06+00:00", "msg": "checked", "kind": "consumer_lag", "subject": "team02-route-enrich", "value": 0, "limit": 4000, "behind": false, "action": null}
+{"at": "2026-12-14T17:30:06+00:00", "msg": "checked", "kind": "freshness", "subject": "features_hourly", "value": 1.5, "limit": 3.0, "behind": false, "action": null}
+{"at": "2026-12-14T17:30:06+00:00", "msg": "checked", "kind": "freshness", "subject": "decisions", "value": 1.5, "limit": 3.0, "behind": false, "action": null}
+{"at": "2026-12-14T17:30:06+00:00", "msg": "checked", "kind": "freshness", "subject": "event_counts_hourly", "value": 1.5, "limit": 3.0, "behind": false, "action": null}
+{"at": "2026-12-14T17:30:06+00:00", "msg": "checked", "kind": "freshness", "subject": "region_severity_hourly", "value": 1.5, "limit": 3.0, "behind": false, "action": null}
+{"at": "2026-12-14T17:30:06+00:00", "msg": "checked", "kind": "freshness", "subject": "bed_pressure_hourly", "value": 1.5, "limit": 3.0, "behind": false, "action": null}
+
+read back from events.team02.alerts:
+freshness	{"alert_id": 16, "raised_at": "2026-12-14T04:30:02.688431+00:00", "kind": "freshness", "subject": "decisions", "value": 3.5, "threshold": 3.0, "message": "newest hour in decisions is 3.5 hours old (limit 3 hours)", "details": {"state": "firing", "newest_hour": "2026-12-14 01:00:00+00:00"}}
+freshness	{"alert_id": 18, "raised_at": "2026-12-14T05:30:05.829875+00:00", "kind": "freshness", "subject": "decisions", "value": 1.5, "threshold": 3.0, "message": "decisions is back under its limit", "details": {"state": "resolved", "newest_hour": "2026-12-14 04:00:00+00:00"}}
+freshness	{"alert_id": 19, "raised_at": "2026-12-14T05:30:05.839087+00:00", "kind": "freshness", "subject": "region_severity_hourly", "value": 3.5, "threshold": 3.0, "message": "newest hour in region_severity_hourly is 3.5 hours old (limit 3 hours)", "details": {"state": "firing", "newest_hour": "2026-12-14 02:00:00+00:00"}}
+freshness	{"alert_id": 20, "raised_at": "2026-12-14T06:30:09.012312+00:00", "kind": "freshness", "subject": "region_severity_hourly", "value": 1.5, "threshold": 3.0, "message": "region_severity_hourly is back under its limit", "details": {"state": "resolved", "newest_hour": "2026-12-14 05:00:00+00:00"}}
+consumer_lag	{"alert_id": 15, "raised_at": "2026-12-14T04:30:02.610555+00:00", "kind": "consumer_lag", "subject": "team02-validate", "value": 4500, "threshold": 4000, "message": "team02-validate is 4500 events behind on events.team02.raw (limit 4000)", "details": {"state": "firing", "topic": "events.team02.raw", "per_partition": {"0": 4500}}}
+consumer_lag	{"alert_id": 17, "raised_at": "2026-12-14T05:30:05.750032+00:00", "kind": "consumer_lag", "subject": "team02-validate", "value": 906, "threshold": 4000, "message": "team02-validate is back under its limit", "details": {"state": "resolved", "topic": "events.team02.raw", "per_partition": {"0": 906}}}

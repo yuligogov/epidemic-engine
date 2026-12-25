@@ -1,0 +1,20 @@
+TOPIC                                      EVENTS
+events.team02.raw                          1013192
+events.team02.valid                        1009266
+events.team02.quarantine                   3906
+events.team02.general_health_report        133002
+events.team02.clinic_visit                 175626
+events.team02.emergency_incident           200415
+events.team02.vaccination                  99084
+events.team02.symptom_report               203459
+events.team02.hospital_admission           197680
+
+CONSUMER GROUPS
+
+GROUP               TOPIC               PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+team02-route-enrich events.team02.valid 0          337036          337036          0               -               -               -
+team02-route-enrich events.team02.valid 1          338978          338978          0               -               -               -
+team02-route-enrich events.team02.valid 2          333252          333252          0               -               -               -
+
+GROUP           TOPIC             PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+team02-validate events.team02.raw 0          1013172         1013257         85              -               -               -

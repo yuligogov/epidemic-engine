@@ -1,0 +1,9 @@
+FROM docker.io/apache/spark:3.5.3
+# numpy for pyspark.ml; psycopg2 and redis for writing results to the stores.
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3-numpy python3-psycopg2 python3-redis \
+    && rm -rf /var/lib/apt/lists/*
+USER spark
+COPY spark/app/ /job/
+COPY app/contract.py /job/contract.py

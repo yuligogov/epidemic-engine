@@ -1,0 +1,27 @@
+collected 2026-12-10T15:04:38Z
+{"at": "2026-12-10T15:03:36+00:00", "msg": "judged", "version": "lr-e39ad93432cd46f88b5ff6cc239952c0", "window": ["2026-12-08 16:00:00+00:00", "2026-12-09 17:00:00+00:00"], "failed": ["macro_f1", 0.5682724252491694, 0.7], "labeled": 113, "correct": 67, "labels": {"LOW": 47, "WATCH": 66, "ALERT": 0}, "f1": {"LOW": 0.6714285714285714, "WATCH": 0.4651162790697675, "ALERT": 0.0}, "classes_in_macro_f1": ["LOW", "WATCH"], "macro_f1": 0.5682724252491694, "alert_recall": null}
+{"at": "2026-12-10T15:03:36+00:00", "msg": "ALERT", "alert_id": 1, "raised_at": "2026-12-10T15:03:36.662244+00:00", "kind": "model_accuracy", "subject": "lr-e39ad93432cd46f88b5ff6cc239952c0", "value": 0.5682724252491694, "threshold": 0.7, "message": "lr-e39ad93432cd46f88b5ff6cc239952c0 macro_f1 0.568 is below 0.7 over its last 24 labeled hours (113 decisions)", "details": {"measure": "macro_f1", "window": ["2026-12-08 16:00:00+00:00", "2026-12-09 17:00:00+00:00"], "labeled": 113, "correct": 67, "labels": {"LOW": 47, "WATCH": 66, "ALERT": 0}, "f1": {"LOW": 0.6714285714285714, "WATCH": 0.4651162790697675, "ALERT": 0.0}, "classes_in_macro_f1": ["LOW", "WATCH"], "macro_f1": 0.5682724252491694, "alert_recall": null}}
+{"at": "2026-12-10T15:03:36+00:00", "msg": "rolled back", "from_version": "lr-e39ad93432cd46f88b5ff6cc239952c0", "to_version": "lr-7d2257895e504bbcbce455acb91807fe", "alert_id": 1}
+{"at": "2026-12-10T15:03:36+00:00", "msg": "ALERT", "alert_id": 2, "raised_at": "2026-12-10T15:03:36.716460+00:00", "kind": "rollback", "subject": "lr-e39ad93432cd46f88b5ff6cc239952c0", "value": null, "threshold": null, "message": "rolled back lr-e39ad93432cd46f88b5ff6cc239952c0 to lr-7d2257895e504bbcbce455acb91807fe after model_accuracy alert 1", "details": {"from_version": "lr-e39ad93432cd46f88b5ff6cc239952c0", "to_version": "lr-7d2257895e504bbcbce455acb91807fe", "cause_alert_id": 1}}
+{"at": "2026-12-10T15:03:36+00:00", "msg": "monitor run finished", "outcome": "rolled_back"}
+ alert_id |           raised_at           |      kind      |               subject               | value | threshold |                                                       message                                                       
+----------+-------------------------------+----------------+-------------------------------------+-------+-----------+---------------------------------------------------------------------------------------------------------------------
+        1 | 2026-12-10 15:03:36.662244+00 | model_accuracy | lr-e39ad93432cd46f88b5ff6cc239952c0 | 0.568 |       0.7 | lr-e39ad93432cd46f88b5ff6cc239952c0 macro_f1 0.568 is below 0.7 over its last 24 labeled hours (113 decisions)
+        2 | 2026-12-10 15:03:36.71646+00  | rollback       | lr-e39ad93432cd46f88b5ff6cc239952c0 |       |           | rolled back lr-e39ad93432cd46f88b5ff6cc239952c0 to lr-7d2257895e504bbcbce455acb91807fe after model_accuracy alert 1
+(2 rows)
+
+ id |             version_id              | previous_id |         activated_at          
+----+-------------------------------------+-------------+-------------------------------
+ t  | lr-7d2257895e504bbcbce455acb91807fe |             | 2026-12-10 15:03:36.712651+00
+(1 row)
+
+             version_id              |  state   |              reject_reason              |       state_changed_at        
+-------------------------------------+----------+-----------------------------------------+-------------------------------
+ lr-7d2257895e504bbcbce455acb91807fe | active   |                                         | 2026-12-10 15:03:36.712651+00
+ lr-e39ad93432cd46f88b5ff6cc239952c0 | rejected | rolled back by monitoring after alert 1 | 2026-12-10 15:03:36.712651+00
+(2 rows)
+
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+model_accuracy	{"alert_id": 1, "raised_at": "2026-12-10T15:03:36.662244+00:00", "kind": "model_accuracy", "subject": "lr-e39ad93432cd46f88b5ff6cc239952c0", "value": 0.5682724252491694, "threshold": 0.7, "message": "lr-e39ad93432cd46f88b5ff6cc239952c0 macro_f1 0.568 is below 0.7 over its last 24 labeled hours (113 decisions)", "details": {"measure": "macro_f1", "window": ["2026-12-08 16:00:00+00:00", "2026-12-09 17:00:00+00:00"], "labeled": 113, "correct": 67, "labels": {"LOW": 47, "WATCH": 66, "ALERT": 0}, "f1": {"LOW": 0.6714285714285714, "WATCH": 0.4651162790697675, "ALERT": 0.0}, "classes_in_macro_f1": ["LOW", "WATCH"], "macro_f1": 0.5682724252491694, "alert_recall": null}}
+rollback	{"alert_id": 2, "raised_at": "2026-12-10T15:03:36.716460+00:00", "kind": "rollback", "subject": "lr-e39ad93432cd46f88b5ff6cc239952c0", "value": null, "threshold": null, "message": "rolled back lr-e39ad93432cd46f88b5ff6cc239952c0 to lr-7d2257895e504bbcbce455acb91807fe after model_accuracy alert 1", "details": {"from_version": "lr-e39ad93432cd46f88b5ff6cc239952c0", "to_version": "lr-7d2257895e504bbcbce455acb91807fe", "cause_alert_id": 1}}
+pod "alerts-topic" deleted from team-02 namespace

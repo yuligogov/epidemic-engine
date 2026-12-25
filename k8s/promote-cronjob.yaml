@@ -1,0 +1,56 @@
+# Daily promotion (app/promote.py), so the Engine judges each new model
+# version with no person involved.
+#
+# Training (spark/train-cronjob.yaml) runs at 05:30 UTC and writes a new
+# 'candidate' version. This runs at 06:30 UTC on the newest candidate:
+# parity check, compare with the active version on the candidate's held-out
+# days, then promote or reject (the rule in promote.py and docs/architecture.md).
+# If training has not finished by 06:30, the newest candidate is yesterday's
+# (or there is none, and the run logs that and exits); today's waits a day.
+#
+# Monitoring (k8s/monitor-cronjob.yaml) can roll a promoted version back.
+# During the staged monitoring failure test, suspend this CronJob so a new
+# candidate does not replace the broken version before monitoring judges it:
+#   kubectl patch cronjob phase4-promote -p '{"spec":{"suspend":true}}'
+#
+# Set the image to a team image whose commit includes the current promote.py,
+# then:
+#   kubectl apply -f k8s/promote-cronjob.yaml
+#   kubectl create job --from=cronjob/phase4-promote promote-manual-$(date -u +%H%M)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: phase4-promote
+  labels:
+    app: promote
+spec:
+  schedule: "30 6 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid  # two runs could both move the active pointer
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0  # a failed run leaves the candidate for tomorrow's run
+      activeDeadlineSeconds: 600
+      ttlSecondsAfterFinished: 604800  # keep a week of logs for the evidence
+      template:
+        metadata:
+          labels:
+            app: promote
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false  # keeps POSTGRES_PORT from becoming tcp://...
+          containers:
+            - name: promote
+              image: epidemic-engine:local
+              command: ["python", "-u", "/app/promote.py"]
+              envFrom:
+                - secretRef:
+                    name: postgres-credentials
+              env:
+                - name: POSTGRES_HOST
+                  value: postgres
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {cpu: 500m, memory: 256Mi}

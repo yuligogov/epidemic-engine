@@ -1,0 +1,104 @@
+==========================================================================
+1. Create the Kafka topics and database tables   [0:02]
+==========================================================================
+  13 topics and the PostgreSQL tables are ready.
+
+==========================================================================
+2. The feed sends events, faster than anyone reads them   [0:05]
+==========================================================================
+  history, 14 days:    169,660 events
+  live, 30 hours:       16,372 events, some broken, some sent twice
+
+  ALARM  team02-validate is 16372 events behind on events.team02.raw (limit 4000)
+
+==========================================================================
+3. Validate every event, then route it by type   [0:11]
+==========================================================================
+  valid events:         16,317
+  quarantined events:       55
+
+  Why events were quarantined:
+     18 x value is not valid JSON
+     13 x missing required field: patient_id
+     13 x age must be between 0 and 120
+     11 x schema_version must be '1.x'
+
+==========================================================================
+4. Build features, train a model, and promote it if it passes   [0:17]
+==========================================================================
+  Feature rows (one per city and hour): 1,680 history, 150 live
+  Trained lr-17d6a7d0. On its three held-out days:
+    ALERT hours caught: 97%     macro F1: 0.92
+  Spark and the Python service agree on 50 of 50 test rows, so the model is promoted.
+  The inference service made 150 decisions.
+
+==========================================================================
+5. BREAK IT: a bad model goes live   [2:44]
+==========================================================================
+  A model that answers ALERT every time was made active.
+  The feed sends the next 41 hours: 19,173 events.
+  valid events:         19,110
+  quarantined events:       63
+  The bad model made 205 decisions.
+
+  Monitoring compares them with the true statuses that have arrived:
+  ALARM  right on 2 of 85 decisions, macro F1 0.00 (limit 0.70)
+  FIXED  rolled back to lr-17d6a7d0 by itself
+
+==========================================================================
+6. BREAK IT: the feed goes down for an hour   [4:41]
+==========================================================================
+  Only 10 events arrive for 22:00 UTC.
+  valid events:             10
+  quarantined events:        0
+  ALARM  Austin: 2 events, normally about 50
+  ALARM  Boston: 3 events, normally about 90
+  ALARM  Chicago: 3 events, normally about 107
+  ALARM  NYC: 1 events, normally about 195
+  ALARM  Seattle: 1 events, normally about 48
+  Decisions made for that hour: 0. No data, so no guess.
+
+  The feed comes back and resends the whole hour: 491 events.
+  valid events:            490
+  quarantined events:        1
+  Decisions made for that hour: 5
+
+  city     decision  confidence  main reasons
+  -------  --------  ----------  ---------------------------------------------------
+  Austin   LOW       99%         sniffles_share, avg_beds, min_beds
+  Boston   LOW       99%         avg_beds, min_beds, sniffles_share
+  Chicago  ALERT     72%         avg_beds, min_beds, sniffles_share
+  NYC      LOW       97%         avg_beds, min_beds, severe_share
+  Seattle  WATCH     61%         emergency_incident, hospital_admission, transported
+
+==========================================================================
+7. Analytics: answer the questions the engine was built for   [6:52]
+==========================================================================
+  Which cities send the most patients to hospital per symptom report?
+  (PostgreSQL, last 24 hours)
+  city     admissions  symptom reports  ratio
+  -------  ----------  ---------------  -----
+  NYC      889         897              0.991
+  Seattle  146         153              0.954
+  Chicago  402         526              0.764
+  Boston   226         344              0.657
+  Austin   105         165              0.636
+
+  Which cities have the fewest free beds right now? (Redis)
+  city     free beds
+  -------  ---------
+  Chicago  105
+  Seattle  232
+  NYC      356
+  Austin   368
+  Boston   386
+
+==========================================================================
+8. Check the engine one last time   [7:52]
+==========================================================================
+  Every lag and freshness alarm has cleared.
+  Decisions stored: 360, duplicates: 0
+  Live events sent once each: 35,708. Counted by the engine: 35,708.
+
+Done in 7 min 52 s. All data was simulated.
+Clean up with: docker compose down

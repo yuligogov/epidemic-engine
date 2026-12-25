@@ -1,0 +1,42 @@
+# The inference service: one decision per region and hour (app/inference.py).
+#
+#   kubectl apply -f k8s/inference.yaml
+#   kubectl logs -f deployment/inference
+#
+# One replica only: two copies would race to decide the same hours (the table
+# would keep one, but Kafka could get both).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference
+  labels:
+    app: inference
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate  # never two copies at once, even during an update
+  selector:
+    matchLabels:
+      app: inference
+  template:
+    metadata:
+      labels:
+        app: inference
+    spec:
+      # Kubernetes would otherwise set POSTGRES_PORT to tcp://<ip>:5432.
+      enableServiceLinks: false
+      containers:
+        - name: inference
+          image: epidemic-engine:local
+          command: ["python", "-u", "/app/inference.py"]
+          envFrom:
+            - secretRef:
+                name: postgres-credentials
+          env:
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: POLL_SECONDS
+              value: "60"
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 250m, memory: 256Mi}

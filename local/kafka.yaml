@@ -1,0 +1,45 @@
+# A one-broker Kafka for a local Kind cluster, reachable at the same address
+# as the team's Kafka on the course cluster:
+#   kafka-team02-kafka-bootstrap:9092
+# so the code and Tekton files run unchanged in both places.
+#
+# For local testing only. Data is lost when the pod restarts.
+#   kubectl apply -f local/kafka.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-team02-kafka-bootstrap
+spec:
+  selector:
+    app: kafka-local
+  ports:
+    - name: kafka
+      port: 9092
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kafka-local
+  labels:
+    app: kafka-local
+spec:
+  # Service links would add KAFKA_* variables that this image reads as
+  # broker settings.
+  enableServiceLinks: false
+  containers:
+    - name: kafka
+      image: docker.io/apache/kafka:3.9.0
+      ports:
+        - containerPort: 9092
+      env:
+        - {name: KAFKA_NODE_ID, value: "1"}
+        - {name: KAFKA_PROCESS_ROLES, value: "broker,controller"}
+        - {name: KAFKA_LISTENERS, value: "PLAINTEXT://:9092,CONTROLLER://:9093"}
+        - {name: KAFKA_ADVERTISED_LISTENERS, value: "PLAINTEXT://kafka-team02-kafka-bootstrap:9092"}
+        - {name: KAFKA_CONTROLLER_LISTENER_NAMES, value: "CONTROLLER"}
+        - {name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP, value: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"}
+        - {name: KAFKA_CONTROLLER_QUORUM_VOTERS, value: "1@localhost:9093"}
+        - {name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR, value: "1"}
+        - {name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR, value: "1"}
+        - {name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR, value: "1"}
+        - {name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS, value: "0"}

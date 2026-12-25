@@ -1,0 +1,80 @@
+# Runs the collect-and-route pipeline every hour.
+#   kubectl apply -f k8s/pipeline-cronjob.yaml
+#
+# Skips the hour if the last run is still going (two runs at once can route
+# events twice), and keeps only the newest 24 runs.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: phase1-hourly
+spec:
+  schedule: "0 * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          serviceAccountName: team-workload
+          restartPolicy: Never
+          containers:
+            - name: start-run
+              image: docker.io/alpine/k8s:1.34.12
+              command: ["sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  runs=tekton.dev/pipeline=collect-and-route
+
+                  running=$(kubectl get pipelineruns -l "$runs" \
+                    -o jsonpath='{range .items[?(@.status.conditions[0].status=="Unknown")]}{.metadata.name} {end}')
+                  if [ -n "$running" ]; then
+                    echo "skipping this hour, still running: $running"
+                    exit 0
+                  fi
+
+                  kubectl create -f /config/pipelinerun.yaml
+
+                  old=$(kubectl get pipelineruns -l "$runs" \
+                    --sort-by=.metadata.creationTimestamp -o name \
+                    | awk '{ all[NR] = $0 } END { for (i = 1; i <= NR - 24; i++) print all[i] }')
+                  if [ -n "$old" ]; then
+                    kubectl delete $old || echo "could not delete old runs"
+                  fi
+              volumeMounts:
+                - name: run
+                  mountPath: /config
+              resources:
+                requests: {cpu: 10m, memory: 32Mi}
+                limits: {cpu: 200m, memory: 128Mi}
+          volumes:
+            - name: run
+              configMap:
+                name: phase1-hourly-run
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: phase1-hourly-run
+data:
+  # Needs an image built after the 1.x contract change.
+  pipelinerun.yaml: |
+    apiVersion: tekton.dev/v1
+    kind: PipelineRun
+    metadata:
+      generateName: phase1-hourly-
+    spec:
+      pipelineRef:
+        name: collect-and-route
+      params:
+        - name: image
+          value: epidemic-engine:local
+      taskRunTemplate:
+        serviceAccountName: default
+      timeouts:
+        pipeline: 50m

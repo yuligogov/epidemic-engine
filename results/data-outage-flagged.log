@@ -1,0 +1,63 @@
+P4-12 evidence for hour 2026-12-14T02:00:00Z, collected 2026-12-14T04:44:05Z (UTC)
+
+==================== The pipeline CronJob (SUSPEND True while the pipeline is stopped)
+NAME            SCHEDULE    TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+phase1-hourly   0 * * * *   Etc/UTC    True      0        164m            8d
+phase1-hourly-jj7q2   True        Succeeded   5h43m       5h43m
+phase1-hourly-xnzml   True        Succeeded   4h44m       4h43m
+phase1-hourly-jqkqq   True        Succeeded   3h43m       3h43m
+phase1-hourly-w88nt   True        Succeeded   164m        163m
+
+==================== The features runs (hourly CronJob and one-hour reruns)
+NAME                                 STATUS     COMPLETIONS   DURATION   AGE
+phase3-features-29953575             Complete   1/1           3m         149m
+phase3-features-29953635             Complete   1/1           3m26s      89m
+phase3-features-29953695             Complete   1/1           3m30s      29m
+
+==================== Verdicts for the hour: one per region (data_quality)
+ region  |          hour          | passed |                                         reasons                                         | events | baseline_median |          checked_at           
+---------+------------------------+--------+-----------------------------------------------------------------------------------------+--------+-----------------+-------------------------------
+ Austin  | 2026-12-14 02:00:00+00 | f      | ["2 events is below 25% of the median 352.5 of the previous 24 hours (minimum 88.125)"] | 2      | 352.5           | 2026-12-14 03:18:27.363466+00
+ Boston  | 2026-12-14 02:00:00+00 | f      | ["1 events is below 25% of the median 354 of the previous 24 hours (minimum 88.5)"]     | 1      | 354.0           | 2026-12-14 03:18:27.363466+00
+ Chicago | 2026-12-14 02:00:00+00 | f      | ["1 events is below 25% of the median 358.5 of the previous 24 hours (minimum 89.625)"] | 1      | 358.5           | 2026-12-14 03:18:27.363466+00
+ NYC     | 2026-12-14 02:00:00+00 | f      | ["0 events is below 25% of the median 353.5 of the previous 24 hours (minimum 88.375)"] | 0      | 353.5           | 2026-12-14 03:18:27.363466+00
+ Seattle | 2026-12-14 02:00:00+00 | f      | ["2 events is below 25% of the median 358.5 of the previous 24 hours (minimum 89.625)"] | 2      | 358.5           | 2026-12-14 03:18:27.363466+00
+(5 rows)
+
+
+==================== data_quality alerts for the hour (alerts table)
+ alert_id |           raised_at           |     kind     |                subject                | value | threshold |                                                                       message                                                                        
+----------+-------------------------------+--------------+---------------------------------------+-------+-----------+------------------------------------------------------------------------------------------------------------------------------------------------------
+        5 | 2026-12-14 03:18:27.376131+00 | data_quality | features Seattle 2026-12-14T02:00:00Z |     2 |    89.625 | Seattle 2026-12-14T02:00:00Z kept out of decisions and training: 2 events is below 25% of the median 358.5 of the previous 24 hours (minimum 89.625)
+        6 | 2026-12-14 03:18:27.378933+00 | data_quality | features Austin 2026-12-14T02:00:00Z  |     2 |    88.125 | Austin 2026-12-14T02:00:00Z kept out of decisions and training: 2 events is below 25% of the median 352.5 of the previous 24 hours (minimum 88.125)
+        7 | 2026-12-14 03:18:27.38113+00  | data_quality | features Boston 2026-12-14T02:00:00Z  |     1 |      88.5 | Boston 2026-12-14T02:00:00Z kept out of decisions and training: 1 events is below 25% of the median 354 of the previous 24 hours (minimum 88.5)
+        8 | 2026-12-14 03:18:27.382876+00 | data_quality | features NYC 2026-12-14T02:00:00Z     |     0 |    88.375 | NYC 2026-12-14T02:00:00Z kept out of decisions and training: 0 events is below 25% of the median 353.5 of the previous 24 hours (minimum 88.375)
+        9 | 2026-12-14 03:18:27.384393+00 | data_quality | features Chicago 2026-12-14T02:00:00Z |     1 |    89.625 | Chicago 2026-12-14T02:00:00Z kept out of decisions and training: 1 events is below 25% of the median 358.5 of the previous 24 hours (minimum 89.625)
+(5 rows)
+
+
+==================== Decisions for the hour (none while it is failed; decided late once it passes)
+ region | hour | decision | model_version | decided_at | passed |          checked_at           
+--------+------+----------+---------------+------------+--------+-------------------------------
+        |      |          |               |            | f      | 2026-12-14 03:18:27.363466+00
+        |      |          |               |            | f      | 2026-12-14 03:18:27.363466+00
+        |      |          |               |            | f      | 2026-12-14 03:18:27.363466+00
+        |      |          |               |            | f      | 2026-12-14 03:18:27.363466+00
+        |      |          |               |            | f      | 2026-12-14 03:18:27.363466+00
+(5 rows)
+
+
+==================== The features job's log lines about the hour
+--- job.batch/phase3-features-29953575
+(no data-quality lines for this hour)
+--- job.batch/phase3-features-29953635
+(no data-quality lines for this hour)
+--- job.batch/phase3-features-29953695
+(no data-quality lines for this hour)
+
+==================== data_quality alerts read back from events.team02.alerts (key, then message)
+data_quality	{"alert_id": 7, "raised_at": "2026-12-14T03:18:27.381130+00:00", "kind": "data_quality", "subject": "features Boston 2026-12-14T02:00:00Z", "value": 1, "threshold": 88.5, "message": "Boston 2026-12-14T02:00:00Z kept out of decisions and training: 1 events is below 25% of the median 354 of the previous 24 hours (minimum 88.5)", "details": {"region": "Boston", "hour": "2026-12-14T02:00:00Z", "reasons": ["1 events is below 25% of the median 354 of the previous 24 hours (minimum 88.5)"], "measures": {"events": 1, "baseline_hours": 24, "baseline_median": 354.0, "minimum_events": 88.5, "missing_beds": 0, "bad_age": 0}}}
+data_quality	{"alert_id": 5, "raised_at": "2026-12-14T03:18:27.376131+00:00", "kind": "data_quality", "subject": "features Seattle 2026-12-14T02:00:00Z", "value": 2, "threshold": 89.625, "message": "Seattle 2026-12-14T02:00:00Z kept out of decisions and training: 2 events is below 25% of the median 358.5 of the previous 24 hours (minimum 89.625)", "details": {"region": "Seattle", "hour": "2026-12-14T02:00:00Z", "reasons": ["2 events is below 25% of the median 358.5 of the previous 24 hours (minimum 89.625)"], "measures": {"events": 2, "baseline_hours": 24, "baseline_median": 358.5, "minimum_events": 89.625, "missing_beds": 0, "bad_age": 0}}}
+data_quality	{"alert_id": 6, "raised_at": "2026-12-14T03:18:27.378933+00:00", "kind": "data_quality", "subject": "features Austin 2026-12-14T02:00:00Z", "value": 2, "threshold": 88.125, "message": "Austin 2026-12-14T02:00:00Z kept out of decisions and training: 2 events is below 25% of the median 352.5 of the previous 24 hours (minimum 88.125)", "details": {"region": "Austin", "hour": "2026-12-14T02:00:00Z", "reasons": ["2 events is below 25% of the median 352.5 of the previous 24 hours (minimum 88.125)"], "measures": {"events": 2, "baseline_hours": 24, "baseline_median": 352.5, "minimum_events": 88.125, "missing_beds": 0, "bad_age": 0}}}
+data_quality	{"alert_id": 8, "raised_at": "2026-12-14T03:18:27.382876+00:00", "kind": "data_quality", "subject": "features NYC 2026-12-14T02:00:00Z", "value": 0, "threshold": 88.375, "message": "NYC 2026-12-14T02:00:00Z kept out of decisions and training: 0 events is below 25% of the median 353.5 of the previous 24 hours (minimum 88.375)", "details": {"region": "NYC", "hour": "2026-12-14T02:00:00Z", "reasons": ["0 events is below 25% of the median 353.5 of the previous 24 hours (minimum 88.375)"], "measures": {"events": 0, "baseline_hours": 24, "baseline_median": 353.5, "minimum_events": 88.375}}}
+data_quality	{"alert_id": 9, "raised_at": "2026-12-14T03:18:27.384393+00:00", "kind": "data_quality", "subject": "features Chicago 2026-12-14T02:00:00Z", "value": 1, "threshold": 89.625, "message": "Chicago 2026-12-14T02:00:00Z kept out of decisions and training: 1 events is below 25% of the median 358.5 of the previous 24 hours (minimum 89.625)", "details": {"region": "Chicago", "hour": "2026-12-14T02:00:00Z", "reasons": ["1 events is below 25% of the median 358.5 of the previous 24 hours (minimum 89.625)"], "measures": {"events": 1, "baseline_hours": 24, "baseline_median": 358.5, "minimum_events": 89.625, "missing_beds": 0, "bad_age": 0}}}

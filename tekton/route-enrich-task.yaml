@@ -1,0 +1,19 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: route-and-enrich
+spec:
+  description: Enrich and route a bounded batch of validated events, then commit offsets.
+  params:
+    - name: image
+      type: string
+      description: Team image tagged with the full commit hash.
+    - name: run-name
+      type: string
+      description: PipelineRun name recorded on each output event.
+  steps:
+    - name: route-and-enrich
+      image: $(params.image)
+      workingDir: /app
+      command: [python, -u, /app/route_enrich.py]
+      args: [--run-name, $(params.run-name)]

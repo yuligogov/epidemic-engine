@@ -1,0 +1,47 @@
+# The Epidemic Engine on one computer. See "Run it yourself" in README.md.
+#
+#   docker compose run --rm demo      # build, start everything, run the demo
+#   docker compose down               # stop everything and delete its data
+#
+# The passwords below only protect throwaway containers that no port exposes.
+# On the cluster they came from Kubernetes Secrets.
+name: epidemic-engine
+
+services:
+  kafka:
+    image: docker.io/apache/kafka:3.9.0
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_HEAP_OPTS: -Xmx512m
+
+  postgres:
+    image: docker.io/library/postgres:16
+    environment: &postgres
+      POSTGRES_USER: engine
+      POSTGRES_PASSWORD: demo-only
+      POSTGRES_DB: engine
+
+  redis:
+    image: docker.io/library/redis:7
+    command: ["redis-server", "--requirepass", "demo-only"]
+
+  demo:
+    build: .
+    image: epidemic-engine-demo:local
+    environment:
+      <<: *postgres
+      POSTGRES_HOST: postgres
+      REDIS_HOST: redis
+      REDIS_PASSWORD: demo-only
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    depends_on: [kafka, postgres, redis]

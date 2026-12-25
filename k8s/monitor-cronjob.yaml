@@ -1,0 +1,62 @@
+# Model monitoring and automatic rollback (app/monitor.py).
+#
+# Every hour at :40, away from the features CronJob (:15) and the pipeline
+# (:00). Each run judges the active model version on its last 24 labeled
+# hours and, if it has fallen below the thresholds, raises an alert and rolls
+# the active pointer back to the previous version.
+#
+# Set the image to a team image whose commit includes app/monitor.py, then:
+#   kubectl apply -f k8s/monitor-cronjob.yaml
+#   kubectl create job --from=cronjob/phase4-monitor monitor-manual-1   # run now
+#   kubectl logs job/monitor-manual-1
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: phase4-monitor
+  labels:
+    app: monitor
+spec:
+  schedule: "40 * * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid  # two runs could both try to roll back
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0  # a failed run is retried by the next hour's run
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: monitor
+        spec:
+          restartPolicy: Never
+          # Kubernetes would otherwise set POSTGRES_PORT to tcp://<ip>:5432.
+          enableServiceLinks: false
+          containers:
+            - name: monitor
+              image: epidemic-engine:local
+              command: ["python", "-u", "/app/monitor.py"]
+              envFrom:
+                - secretRef:
+                    name: postgres-credentials
+              env:
+                - name: POSTGRES_HOST
+                  value: postgres
+                # Thresholds (docs/architecture.md, "Model monitoring").
+                - name: WINDOW_HOURS
+                  value: "24"
+                - name: MIN_LABELED
+                  value: "50"
+                - name: MIN_CLASS_LABELS
+                  value: "5"
+                - name: MIN_ALERT_LABELS
+                  value: "3"
+                - name: MACRO_F1_THRESHOLD
+                  value: "0.70"
+                - name: ALERT_RECALL_THRESHOLD
+                  value: "0.5"
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {cpu: 250m, memory: 256Mi}

@@ -1,0 +1,46 @@
+# Consumer-lag and freshness alerts (app/lag_check.py), hourly at :30.
+#
+#   kubectl apply -f k8s/lag-check-cronjob.yaml
+#   kubectl create job --from=cronjob/phase4-lag-check lag-check-manual-1
+#   kubectl logs job/lag-check-manual-1
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: phase4-lag-check
+  labels:
+    app: lag-check
+spec:
+  schedule: "30 * * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: lag-check
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false  # keeps POSTGRES_PORT from becoming tcp://...
+          containers:
+            - name: lag-check
+              image: epidemic-engine:local
+              command: ["python", "-u", "/app/lag_check.py"]
+              envFrom:
+                - secretRef:
+                    name: postgres-credentials
+              env:
+                - name: POSTGRES_HOST
+                  value: postgres
+                - name: LAG_LIMIT
+                  value: "4000"
+                - name: FRESHNESS_LIMIT_HOURS
+                  value: "3"
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: 250m, memory: 256Mi}

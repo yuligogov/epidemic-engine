@@ -1,0 +1,98 @@
+== Install Tekton, the pipeline runner
+deployment.apps/tekton-events-controller condition met
+deployment.apps/tekton-pipelines-controller condition met
+deployment.apps/tekton-pipelines-webhook condition met
+
+== Start Kafka, PostgreSQL and Redis
+secret/postgres-credentials created
+secret/redis-credentials created
+service/kafka-team02-kafka-bootstrap created
+pod/kafka-local created
+serviceaccount/team-workload created
+role.rbac.authorization.k8s.io/start-pipeline-runs created
+rolebinding.rbac.authorization.k8s.io/start-pipeline-runs created
+service/postgres created
+statefulset.apps/postgres created
+service/redis created
+statefulset.apps/redis created
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+pod/kafka-local condition met
+
+== Create the topics and send simulated events
+configmap/demo-feed created
+job.batch/demo-feed created
+demo-feed finished
+history: 169,660 events
+live: 36,036 events
+statuses: 2,038
+
+== Run the Tekton pipeline: validate, then route and enrich
+task.tekton.dev/validate created
+task.tekton.dev/route-and-enrich created
+pipeline.tekton.dev/collect-and-route created
+pipelinerun.tekton.dev/collect-and-route-d9sfv condition met
+NAME                                       SUCCEEDED   REASON      STARTTIME   COMPLETIONTIME
+collect-and-route-d9sfv-route-and-enrich   True        Succeeded   11s         0s
+collect-and-route-d9sfv-validate           True        Succeeded   20s         11s
+
+== Spark: build features and train a model
+features-backfill-f27vk finished
+cronjob.batch/phase3-train created
+job.batch/train-first created
+train-first finished
+
+== Promote the model and start the inference service
+cronjob.batch/phase4-promote created
+job.batch/promote-first created
+promote-first finished
+deployment.apps/inference created
+Waiting for deployment "inference" rollout to finish: 0 of 1 updated replicas are available...
+deployment "inference" successfully rolled out
+
+== Schedule the rest: everything now runs every hour or every day
+cronjob.batch/phase3-features created
+cronjob.batch/phase2-analytics created
+cronjob.batch/phase1-hourly created
+configmap/phase1-hourly-run created
+cronjob.batch/phase4-monitor created
+cronjob.batch/phase4-lag-check created
+persistentvolumeclaim/store-backups created
+cronjob.batch/phase4-backup created
+
+== Pods
+NAME                                           READY   STATUS      RESTARTS   AGE
+collect-and-route-d9sfv-route-and-enrich-pod   0/1     Completed   0          5m19s
+collect-and-route-d9sfv-validate-pod           0/1     Completed   0          5m28s
+demo-feed-8js6k                                0/1     Completed   0          5m49s
+features-backfill-f27vk-s5zfb                  0/1     Completed   0          5m8s
+inference-85d9484956-frn4c                     1/1     Running     0          22s
+kafka-local                                    1/1     Running     0          6m38s
+postgres-0                                     1/1     Running     0          6m38s
+promote-first-96zph                            0/1     Completed   0          26s
+redis-0                                        1/1     Running     0          6m38s
+train-first-xg5hn                              0/1     Completed   0          2m3s
+
+== Schedules
+NAME               SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+phase1-hourly      0 * * * *    Etc/UTC    False     0        <none>          20s
+phase2-analytics   45 * * * *   Etc/UTC    False     0        <none>          20s
+phase3-features    15 * * * *   Etc/UTC    False     0        <none>          21s
+phase3-train       30 5 * * *   Etc/UTC    False     0        <none>          2m3s
+phase4-backup      10 3 * * *   Etc/UTC    False     0        <none>          20s
+phase4-lag-check   30 * * * *   Etc/UTC    False     0        <none>          20s
+phase4-monitor     40 * * * *   Etc/UTC    False     0        <none>          20s
+phase4-promote     30 6 * * *   Etc/UTC    False     0        <none>          26s
+
+== Latest decision for each city
+ region  |          hour          | decision | confidence 
+---------+------------------------+----------+------------
+ Austin  | 2026-12-24 22:00:00+00 | LOW      |       0.99
+ Boston  | 2026-12-24 22:00:00+00 | LOW      |       0.99
+ Chicago | 2026-12-24 22:00:00+00 | ALERT    |       0.72
+ NYC     | 2026-12-24 22:00:00+00 | LOW      |       0.97
+ Seattle | 2026-12-24 22:00:00+00 | WATCH    |       0.61
+(5 rows)
+

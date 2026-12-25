@@ -1,0 +1,39 @@
+# One promotion run (app/promote.py): parity check, compare with the active
+# version on the held-out days, then promote or reject.
+#
+#   sed -i '' "s#project-group-2:a40d1f1246ca51c783ebfd799a5c1ed264e45568
+#   kubectl create -f k8s/promote-job.yaml
+#   kubectl logs -f job/<name>
+#
+# To make a version fail on purpose for the evidence, uncomment
+# BREAK_FEATURE_ORDER (wrong probabilities) or BREAK_EXPLANATION (wrong top
+# features) below for that one run. Never set either on inference.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: promote-
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      enableServiceLinks: false  # keeps POSTGRES_PORT from becoming tcp://...
+      containers:
+        - name: promote
+          image: epidemic-engine:local
+          command: ["python", "-u", "/app/promote.py"]
+          args: []  # e.g. ["--version", "<id>"] or ["--rollback"]
+          envFrom:
+            - secretRef:
+                name: postgres-credentials
+          env:
+            - name: POSTGRES_HOST
+              value: postgres
+            # - name: BREAK_FEATURE_ORDER
+            #   value: "1"
+            # - name: BREAK_EXPLANATION
+            #   value: "1"
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}

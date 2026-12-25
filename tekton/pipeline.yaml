@@ -1,0 +1,35 @@
+# Runs the two Tasks in order: validate, then route-and-enrich.
+#
+# Each Task reads in its own consumer group and commits its offsets, so a
+# run processes only the events that arrived since the last run.
+#
+# Tasks this Pipeline expects (tekton/validate-task.yaml and
+# tekton/route-enrich-task.yaml):
+#   validate          params: image
+#   route-and-enrich  params: image, run-name
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: collect-and-route
+spec:
+  params:
+    - name: image
+      type: string
+      description: Team image with its commit-hash tag, so each run uses known code.
+  tasks:
+    - name: validate
+      taskRef:
+        name: validate
+      params:
+        - name: image
+          value: $(params.image)
+    - name: route-and-enrich
+      runAfter:
+        - validate
+      taskRef:
+        name: route-and-enrich
+      params:
+        - name: image
+          value: $(params.image)
+        - name: run-name
+          value: $(context.pipelineRun.name)

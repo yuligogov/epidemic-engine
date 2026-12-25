@@ -1,0 +1,69 @@
+# One run of the Phase 2 analytics job.
+#
+#   kubectl create -f spark/job.yaml
+#
+# Keep suspend, the queue label, activeDeadlineSeconds, parallelism, and
+# ttlSecondsAfterFinished: the cluster rejects a Spark Job without them.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: analytics-
+  labels:
+    queue: spark
+spec:
+  suspend: true
+  parallelism: 1
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        queue: spark
+    spec:
+      restartPolicy: Never
+      # Kubernetes would otherwise set POSTGRES_PORT and REDIS_PORT to
+      # tcp://<ip>:<port> from our Services, which breaks the job's settings.
+      enableServiceLinks: false
+      volumes:
+        - name: work
+          emptyDir: {}
+      containers:
+        - name: spark
+          image: epidemic-engine-spark:local
+          command: ["/opt/spark/bin/spark-submit"]
+          args:
+            - --master
+            - local[2]
+            - --driver-memory
+            - 1500m
+            - --conf
+            - spark.jars.ivy=/work/ivy
+            - --packages
+            - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,org.postgresql:postgresql:42.7.4
+            - /job/job.py
+          env:
+            - name: HOME
+              value: /work
+            - name: POSTGRES_HOST
+              value: postgres
+            - name: REDIS_HOST
+              value: redis
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-credentials
+                  key: REDIS_PASSWORD
+          envFrom:
+            # POSTGRES_USER, POSTGRES_PASSWORD and POSTGRES_DB
+            - secretRef:
+                name: postgres-credentials
+          resources:
+            # A small CPU request so the pod can be scheduled on a busy
+            # cluster (the queue cancels a Job whose pod cannot be placed
+            # within about 5 minutes). It can still use up to 2 CPUs.
+            requests: {cpu: 100m, memory: 2Gi}
+            limits: {cpu: "2", memory: 2560Mi}
+          volumeMounts:
+            - name: work
+              mountPath: /work

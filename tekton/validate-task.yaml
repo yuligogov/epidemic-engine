@@ -1,0 +1,20 @@
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: validate
+spec:
+  description: Send valid raw events to the valid topic and invalid ones to quarantine.
+  params:
+    - name: image
+      type: string
+      description: Team image tagged with the full commit hash.
+    - name: group-id
+      type: string
+      default: team02-validate
+      description: Consumer group that remembers where the last run stopped.
+  steps:
+    - name: validate
+      image: $(params.image)
+      workingDir: /app
+      command: [python, -u, /app/validate.py]
+      args: [--group-id, $(params.group-id)]

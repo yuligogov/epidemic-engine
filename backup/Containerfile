@@ -1,0 +1,9 @@
+FROM postgres:16-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-psycopg2 python3-redis redis-server \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/backup
+COPY backup/*.py /opt/backup/
+COPY queries/postgres_severity.sql /opt/backup/
+COPY k8s/schema.sql /opt/backup/schema.sql
+ENTRYPOINT ["python3", "/opt/backup/store_backup.py"]

@@ -1,0 +1,111 @@
+{
+  "backup": "20261214T235758807663Z-bb43fe53",
+  "event": "restore_verified",
+  "query_results": {
+    "postgres": {
+      "counts": {
+        "bed_pressure_hourly": 4199,
+        "decisions": 1190,
+        "event_counts_hourly": 25182,
+        "features_hourly": 5875,
+        "model_versions": 13,
+        "outbreak_status": 5860,
+        "region_severity_hourly": 4199
+      },
+      "severity": [
+        [
+          "Seattle",
+          2463,
+          3364,
+          "0.732",
+          "2026-12-14 00:00:00+00:00",
+          "2026-12-14 23:00:00+00:00"
+        ],
+        [
+          "Boston",
+          2476,
+          3431,
+          "0.722",
+          "2026-12-14 00:00:00+00:00",
+          "2026-12-14 23:00:00+00:00"
+        ],
+        [
+          "Chicago",
+          2442,
+          3419,
+          "0.714",
+          "2026-12-14 00:00:00+00:00",
+          "2026-12-14 23:00:00+00:00"
+        ],
+        [
+          "NYC",
+          2430,
+          3443,
+          "0.706",
+          "2026-12-14 00:00:00+00:00",
+          "2026-12-14 23:00:00+00:00"
+        ],
+        [
+          "Austin",
+          1099,
+          2715,
+          "0.405",
+          "2026-12-14 00:00:00+00:00",
+          "2026-12-14 22:00:00+00:00"
+        ]
+      ]
+    },
+    "redis": {
+      "ranking": [
+        "Austin",
+        "388",
+        "Boston",
+        "388",
+        "Chicago",
+        "388",
+        "NYC",
+        "388",
+        "Seattle",
+        "388"
+      ],
+      "regions": {
+        "region:Austin": {
+          "admissions_per_report": "2.2972972972972974",
+          "avg_beds": "388.0",
+          "events_last_hour": "266",
+          "latest_hour": "2026-12-14T22:00:00Z",
+          "min_beds": "388"
+        },
+        "region:Boston": {
+          "admissions_per_report": "1.0",
+          "avg_beds": "388.0",
+          "events_last_hour": "4",
+          "latest_hour": "2026-12-14T23:00:00Z",
+          "min_beds": "388"
+        },
+        "region:Chicago": {
+          "admissions_per_report": "3.0",
+          "avg_beds": "388.0",
+          "events_last_hour": "8",
+          "latest_hour": "2026-12-14T23:00:00Z",
+          "min_beds": "388"
+        },
+        "region:NYC": {
+          "admissions_per_report": "1.0",
+          "avg_beds": "388.0",
+          "events_last_hour": "4",
+          "latest_hour": "2026-12-14T23:00:00Z",
+          "min_beds": "388"
+        },
+        "region:Seattle": {
+          "avg_beds": "388.0",
+          "events_last_hour": "5",
+          "latest_hour": "2026-12-14T23:00:00Z",
+          "min_beds": "388"
+        }
+      }
+    }
+  },
+  "restore_seconds": 1.075
+}
+
